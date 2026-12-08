@@ -7,6 +7,13 @@ A server-rendered PHP page for the snapshots that
 - a line chart of open tasks over the most recent snapshots (inline SVG, no JavaScript),
 - a paged snapshot table, newest first.
 
+When the page shows today, it reloads itself (`<meta http-equiv="refresh">`) 30 seconds after
+the next snapshot is due, so new snapshots appear without a manual reload.
+`StatisticsPage::refreshSeconds()` expects the same gap as between the last two snapshots of
+the day. It waits at least 60 seconds. With fewer than two snapshots it waits 5 minutes. When
+the next snapshot is overdue (producer late or stopped), it waits one full gap. Past days do
+not reload, because their snapshots no longer change.
+
 The page only reads the database. It opens the file read-only.
 
 ## Requirements

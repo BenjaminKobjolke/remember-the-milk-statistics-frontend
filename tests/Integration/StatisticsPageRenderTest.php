@@ -97,6 +97,8 @@ final class StatisticsPageRenderTest extends TestCase
         $this->assertStringContainsString('>21<', $html);
         $this->assertStringContainsString('href="?day=2026-11-09&amp;page=1"', $html);
         $this->assertStringContainsString('href="?day=2026-11-11&amp;page=1"', $html);
+        // a past day never changes, so it must not reload itself
+        $this->assertStringNotContainsString('http-equiv="refresh"', $html);
     }
 
     public function testTodayHasNoNextDayLink(): void
@@ -107,6 +109,7 @@ final class StatisticsPageRenderTest extends TestCase
 
         $this->assertStringContainsString('Previous day', $html);
         $this->assertStringNotContainsString('Next day', $html);
+        $this->assertStringContainsString('<meta http-equiv="refresh" content="300">', $html);
     }
 
     public function testDayWithoutSnapshotsShowsChartEmptyText(): void

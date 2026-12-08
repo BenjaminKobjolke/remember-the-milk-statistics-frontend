@@ -3,6 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {# default: the error page renders this layout without refresh_seconds (strict_variables in debug) #}
+    {% if refresh_seconds|default(null) %}
+        <meta http-equiv="refresh" content="{{ refresh_seconds }}">
+    {% endif %}
     <title>{{ t(TK.PAGE_TITLE) }}</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
