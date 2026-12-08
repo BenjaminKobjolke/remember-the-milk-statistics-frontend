@@ -1,6 +1,10 @@
 {% extends 'base.html.twig' %}
 
+{# the one place a page URL is built, so no link drops a parameter #}
+{% macro href(view, day, page) %}?view={{ view }}&amp;day={{ day }}&amp;page={{ page }}{% endmacro %}
+
 {% block content %}
+    {% import _self as links %}
     {% if latest is null %}
         <section class="empty">
             <p class="empty-title">{{ t(has_database ? TK.EMPTY_NO_ROWS : TK.EMPTY_NO_DATABASE) }}</p>
@@ -13,11 +17,18 @@
         </p>
 
         <section class="section">
+            {% set is_day_view = view == 'day' %}
+            {% set period = is_day_view ? day : start ~ ' – ' ~ day %}
+            <nav class="pager day-nav" aria-label="{{ t(TK.CHART_VIEW_LABEL) }}">
+                {% for v in views %}
+                    <a class="pager-link" href="{{ links.href(v.value, day, page) }}"{% if v.value == view %} aria-current="page"{% endif %}>{{ t(v.labelKey()) }}</a>
+                {% endfor %}
+            </nav>
             <nav class="pager day-nav" aria-label="{{ t(TK.CHART_NAV_LABEL) }}">
-                <a class="pager-link" href="?day={{ previous_day }}&amp;page={{ page }}">‹ {{ t(TK.CHART_PREVIOUS_DAY) }}</a>
-                <span>{{ day }}</span>
+                <a class="pager-link" href="{{ links.href(view, previous_day, page) }}">‹ {{ t(TK.CHART_PREVIOUS) }}</a>
+                <span>{{ period }}</span>
                 {% if next_day %}
-                    <a class="pager-link" href="?day={{ next_day }}&amp;page={{ page }}">{{ t(TK.CHART_NEXT_DAY) }} ›</a>
+                    <a class="pager-link" href="{{ links.href(view, next_day, page) }}">{{ t(TK.CHART_NEXT) }} ›</a>
                 {% endif %}
             </nav>
             {# HTML axis labels: the SVG stretches (preserveAspectRatio="none"), which would distort text #}
@@ -28,7 +39,7 @@
                     {% endfor %}
                 </div>
                 <svg class="chart" viewBox="0 0 {{ chart_width }} {{ chart_height }}" preserveAspectRatio="none"
-                     role="img" aria-label="{{ t(TK.CHART_LABEL, {':count': chart_count, ':date': day}) }}">
+                     role="img" aria-label="{{ is_day_view ? t(TK.CHART_LABEL, {':count': chart_count, ':date': day}) : t(TK.CHART_LABEL_DAYS, {':count': chart_days, ':date': period}) }}">
                     {% for x in chart_ticks %}
                         <line class="chart-grid" x1="{{ x * chart_width / 100 }}" y1="0" x2="{{ x * chart_width / 100 }}" y2="{{ chart_height }}"/>
                     {% endfor %}
@@ -46,7 +57,7 @@
                 </div>
             </div>
             {% if chart_count == 0 %}
-                <p class="muted">{{ t(TK.CHART_EMPTY) }}</p>
+                <p class="muted">{{ t(is_day_view ? TK.CHART_EMPTY : TK.CHART_EMPTY_PERIOD) }}</p>
             {% endif %}
             <p class="muted">{{ t(TK.SUMMARY_TAKEN_AT, {':taken_at': latest.takenAt|date('Y-m-d H:i'), ':list': latest.listName}) }}</p>
         </section>
@@ -78,11 +89,11 @@
 
             <nav class="pager" aria-label="{{ t(TK.PAGER_LABEL) }}">
                 {% if page > 1 %}
-                    <a class="pager-link" href="?page={{ page - 1 }}&amp;day={{ day }}">{{ t(TK.PAGER_PREVIOUS) }}</a>
+                    <a class="pager-link" href="{{ links.href(view, day, page - 1) }}">{{ t(TK.PAGER_PREVIOUS) }}</a>
                 {% endif %}
                 <span class="muted">{{ t(TK.PAGER_POSITION, {':page': page, ':total': page_count}) }}</span>
                 {% if page < page_count %}
-                    <a class="pager-link" href="?page={{ page + 1 }}&amp;day={{ day }}">{{ t(TK.PAGER_NEXT) }}</a>
+                    <a class="pager-link" href="{{ links.href(view, day, page + 1) }}">{{ t(TK.PAGER_NEXT) }}</a>
                 {% endif %}
             </nav>
         </section>

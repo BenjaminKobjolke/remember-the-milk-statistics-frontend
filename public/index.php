@@ -7,6 +7,7 @@
 
 declare(strict_types=1);
 
+use App\ChartView;
 use App\Config\AppConfig;
 use App\Logger;
 use App\SnapshotRepository;
@@ -43,6 +44,7 @@ try {
     echo $page->render(
         StatisticsPage::pageFromQuery($_GET['page'] ?? null),
         StatisticsPage::dayFromQuery($_GET['day'] ?? null, new DateTimeZone($config->timezone)),
+        ChartView::fromQuery($_GET['view'] ?? null),
     );
 } catch (Throwable $e) {
     $logger->error('Rendering the statistics page failed', ['exception' => $e]);

@@ -15,9 +15,16 @@ final class TranslationKeys
 
     public const CHART_LABEL = 'chart.label';
     public const CHART_NAV_LABEL = 'chart.nav_label';
-    public const CHART_PREVIOUS_DAY = 'chart.previous_day';
-    public const CHART_NEXT_DAY = 'chart.next_day';
+    public const CHART_LABEL_DAYS = 'chart.label_days';
+    public const CHART_PREVIOUS = 'chart.previous';
+    public const CHART_NEXT = 'chart.next';
     public const CHART_EMPTY = 'chart.empty';
+    public const CHART_EMPTY_PERIOD = 'chart.empty_period';
+    public const CHART_VIEW_LABEL = 'chart.view.label';
+    public const CHART_VIEW_DAY = 'chart.view.day';
+    public const CHART_VIEW_WEEK = 'chart.view.week';
+    public const CHART_VIEW_MONTH = 'chart.view.month';
+    public const CHART_VIEW_YEAR = 'chart.view.year';
 
     public const TABLE_TITLE = 'table.title';
     public const TABLE_TAKEN_AT = 'table.taken_at';

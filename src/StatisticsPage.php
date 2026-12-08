@@ -70,24 +70,32 @@ final class StatisticsPage
         return $wait > 0 ? max(self::MIN_REFRESH_SECONDS, $wait) : $interval;
     }
 
-    public function render(int $page, DateTimeImmutable $day): string
+    /** @param DateTimeImmutable $day local midnight of the last day the chart shows */
+    public function render(int $page, DateTimeImmutable $day, ChartView $view = ChartView::Day): string
     {
-        $dayEnd = $day->modify('+1 day');
-        $isToday = $day >= new DateTimeImmutable('today', $day->getTimezone());
+        $today = new DateTimeImmutable('today', $day->getTimezone());
+        $end = $day->modify('+1 day');
+        $days = $view->days();
+        $start = $end->modify("-{$days} days");
+        $isToday = $day >= $today;
         $context = [
             'has_database' => $this->repository !== null,
             'latest' => null,
             'rows' => [],
             'page' => 1,
             'page_count' => 1,
+            'view' => $view->value,
+            'views' => ChartView::cases(),
+            'chart_days' => $days,
             'day' => $day->format(self::DAY_FORMAT),
-            'previous_day' => $day->modify('-1 day')->format(self::DAY_FORMAT),
-            'next_day' => $isToday ? null : $dayEnd->format(self::DAY_FORMAT),
+            'start' => $start->format(self::DAY_FORMAT),
+            'previous_day' => $day->modify("-{$days} days")->format(self::DAY_FORMAT),
+            'next_day' => $isToday ? null : min($day->modify("+{$days} days"), $today)->format(self::DAY_FORMAT),
             // only today gets new snapshots; past days stay static
             'refresh_seconds' => $isToday ? self::REFRESH_SECONDS : null,
             'chart_points' => '',
             'chart_count' => 0,
-            'chart_ticks' => OpenCountChart::ticks($day, $dayEnd),
+            'chart_ticks' => self::ticks($view, $start, $end),
             'chart_levels' => [],
             'chart_width' => OpenCountChart::WIDTH,
             'chart_height' => OpenCountChart::HEIGHT,
@@ -98,17 +106,54 @@ final class StatisticsPage
 
         $pageCount = max(1, (int) ceil($this->repository->count() / $this->config->pageSize));
         $page = min($page, $pageCount);
-        $snapshots = $this->repository->between($day, $dayEnd);
 
         return $this->twig->render(self::TEMPLATE_INDEX, [
             'latest' => $this->repository->latest(),
             'rows' => $this->repository->page($page, $this->config->pageSize),
             'page' => $page,
             'page_count' => $pageCount,
-            'chart_points' => OpenCountChart::points($snapshots, $day, $dayEnd),
-            'chart_count' => count($snapshots),
-            'chart_levels' => OpenCountChart::levels($snapshots),
-            'refresh_seconds' => $isToday ? self::refreshSeconds($snapshots, new DateTimeImmutable('now')) : null,
-        ] + $context);
+        ] + $this->chart($this->repository, $view, $start, $end, $isToday) + $context);
+    }
+
+    /**
+     * Chart context: the day view plots every snapshot of the day between the first and the last
+     * completion; the multi-day views plot the last snapshot of each day.
+     *
+     * @return array<string, mixed>
+     */
+    private function chart(
+        SnapshotRepository $repository,
+        ChartView $view,
+        DateTimeImmutable $start,
+        DateTimeImmutable $end,
+        bool $isToday,
+    ): array {
+        if ($view === ChartView::Day) {
+            $snapshots = $repository->between($start, $end);
+            [$from, $to] = OpenCountChart::range($snapshots, $start, $end);
+            $shown = array_values(array_filter(
+                $snapshots,
+                static fn (Snapshot $s): bool => $s->takenAt >= $from && $s->takenAt <= $to,
+            ));
+            $refresh = $isToday ? self::refreshSeconds($snapshots, new DateTimeImmutable('now')) : null;
+        } else {
+            [$from, $to] = [$start, $end];
+            $shown = OpenCountChart::lastPerDay($repository->lastPerHour($start, $end), $start->getTimezone());
+            $refresh = $isToday ? self::REFRESH_SECONDS : null;
+        }
+
+        return [
+            'chart_points' => OpenCountChart::points($shown, $from, $to),
+            'chart_count' => count($shown),
+            'chart_ticks' => self::ticks($view, $from, $to),
+            'chart_levels' => OpenCountChart::levels($shown),
+            'refresh_seconds' => $refresh,
+        ];
+    }
+
+    /** @return array<int|string, float> */
+    private static function ticks(ChartView $view, DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
+        return $view === ChartView::Day ? OpenCountChart::ticks($from, $to) : OpenCountChart::dayTicks($from, $to);
     }
 }

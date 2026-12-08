@@ -9,10 +9,19 @@
     },
     "chart": {
         "label": "Line chart of open tasks over :count snapshots on :date",
-        "nav_label": "Chart day",
-        "previous_day": "Previous day",
-        "next_day": "Next day",
-        "empty": "No snapshots on this day."
+        "label_days": "Line chart of the daily open count over :count days, :date",
+        "nav_label": "Chart period",
+        "previous": "Previous",
+        "next": "Next",
+        "empty": "No snapshots on this day.",
+        "empty_period": "No snapshots in this period.",
+        "view": {
+            "label": "Chart view",
+            "day": "Day",
+            "week": "7 days",
+            "month": "30 days",
+            "year": "365 days"
+        }
     },
     "table": {
         "title": "Snapshots",

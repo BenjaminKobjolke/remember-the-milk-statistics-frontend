@@ -62,6 +62,21 @@ final class SnapshotRepositoryTest extends TestCase
         $this->assertSame([2, 3], array_map(fn ($s) => $s->openCount, $rows));
     }
 
+    public function testLastPerHourKeepsNewestRowOfEachUtcHourInRange(): void
+    {
+        $pdo = ContractSchema::createDatabase($this);
+        ContractSchema::insert($pdo, '2026-11-19T00:55:00.5+00:00', 'Today', 1, 0);
+        ContractSchema::insert($pdo, '2026-11-19T01:05:00.5+00:00', 'Today', 2, 0);
+        ContractSchema::insert($pdo, '2026-11-19T01:55:00.5+00:00', 'Today', 3, 0);
+        ContractSchema::insert($pdo, '2026-11-19T02:05:00.5+00:00', 'Today', 4, 0);
+        ContractSchema::insert($pdo, '2026-11-19T03:00:00.5+00:00', 'Today', 5, 0);
+        $from = new DateTimeImmutable('2026-11-19T01:00:00+00:00');
+
+        $rows = (new SnapshotRepository($pdo))->lastPerHour($from, $from->modify('+2 hours'));
+
+        $this->assertSame([3, 4], array_map(fn ($s) => $s->openCount, $rows));
+    }
+
     public function testEmptyTable(): void
     {
         $repository = new SnapshotRepository(ContractSchema::createDatabase($this));

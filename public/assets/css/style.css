@@ -217,6 +217,12 @@ body {
     text-decoration: underline;
 }
 
+/* the selected chart view: plain text colour plus underline, so it does not rely on colour alone */
+.pager-link[aria-current="page"] {
+    color: var(--color-text);
+    text-decoration: underline;
+}
+
 .pager-link:focus-visible {
     outline: var(--focus-width) solid var(--color-accent);
     outline-offset: var(--space-1);

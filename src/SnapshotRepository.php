@@ -62,12 +62,35 @@ final class SnapshotRepository
      */
     public function between(DateTimeImmutable $from, DateTimeImmutable $to): array
     {
+        return $this->select('WHERE taken_at >= ? AND taken_at < ? ORDER BY taken_at', self::bounds($from, $to));
+    }
+
+    /**
+     * The newest snapshot of each UTC hour in [$from, $to), oldest first: keeps a year of 5-minute
+     * snapshots down to at most 8,760 rows for the daily chart views.
+     * shortcut: grouping by UTC hour; in a half-hour-offset timezone the last snapshot of a local day
+     * can be up to 30 min early, group by local day in SQL if that ever matters.
+     *
+     * @return list<Snapshot>
+     */
+    public function lastPerHour(DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
+        // ids follow insert order, so MAX(id) is the newest row of the hour (latest() relies on the same)
+        return $this->select(
+            sprintf(
+                'WHERE id IN (SELECT MAX(id) FROM %s WHERE taken_at >= ? AND taken_at < ? GROUP BY substr(taken_at, 1, 13)) ORDER BY taken_at',
+                self::TABLE,
+            ),
+            self::bounds($from, $to),
+        );
+    }
+
+    /** @return list<string> both bounds as UTC text comparable with taken_at */
+    private static function bounds(DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
         $utc = new DateTimeZone('UTC');
 
-        return $this->select('WHERE taken_at >= ? AND taken_at < ? ORDER BY taken_at', [
-            $from->setTimezone($utc)->format(self::BOUND_FORMAT),
-            $to->setTimezone($utc)->format(self::BOUND_FORMAT),
-        ]);
+        return [$from->setTimezone($utc)->format(self::BOUND_FORMAT), $to->setTimezone($utc)->format(self::BOUND_FORMAT)];
     }
 
     /**
