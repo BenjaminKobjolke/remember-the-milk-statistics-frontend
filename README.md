@@ -4,8 +4,21 @@ A server-rendered PHP page for the snapshots that
 [remember-the-milk-statistics](../remember-the-milk-statistics) writes to SQLite. It shows:
 
 - the latest open count and "completed today" count,
-- a line chart of open tasks over the most recent snapshots (inline SVG, no JavaScript),
+- a line chart of open tasks over one day, or over the last 7, 30 or 365 days (inline SVG, no
+  JavaScript),
 - a paged snapshot table, newest first.
+
+The chart's time axis runs from the first to the last todo completion of the day, not over all
+24 hours. A completion is a snapshot whose completed count is higher than the snapshot before
+it on that day. The axis labels show the exact start and end time, plus full hours in between
+(at most 6). A day with fewer than two completions shows the whole day, labelled every 3 hours.
+`OpenCountChart::range()` picks the span and `OpenCountChart::ticks()` places the labels.
+
+`?view=week|month|year` switches the chart to the last 7, 30 or 365 days, ending on `?day=`
+(default `day`, validated by `ChartView::fromQuery()`). These views plot one point per day: the
+last open count of that day. `SnapshotRepository::lastPerHour()` keeps the query small (at most
+8,760 rows a year), and `OpenCountChart::lastPerDay()` picks each local day's last snapshot.
+Previous/next move by the whole window. Today's window reloads every 5 minutes.
 
 When the page shows today, it reloads itself (`<meta http-equiv="refresh">`) 30 seconds after
 the next snapshot is due, so new snapshots appear without a manual reload.
@@ -96,7 +109,8 @@ Images land in `tools/create_media/output/pages/` and `tools/create_media/output
 | `src/Config/AppConfig.php` | Typed config from `config/app.php` + `config/app.local.php` |
 | `src/SnapshotRepository.php` | Read-only queries; paging and sorting in SQL |
 | `src/StatisticsPage.php` | Builds the page context and validates `?page=` |
-| `src/OpenCountChart.php` | SVG polyline points |
+| `src/ChartView.php` | Chart period enum (`?view=`): day, 7, 30 or 365 days |
+| `src/OpenCountChart.php` | Chart time span, SVG polyline points and axis labels |
 | `src/TwigFactory.php` | Twig with `t()` translations and `TK` key constants |
 | `templates/` | Twig templates |
 | `lang/en.json` | Texts |
