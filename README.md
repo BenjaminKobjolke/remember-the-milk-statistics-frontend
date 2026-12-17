@@ -27,6 +27,9 @@ the day. It waits at least 60 seconds. With fewer than two snapshots it waits 5 
 the next snapshot is overdue (producer late or stopped), it waits one full gap. Past days do
 not reload, because their snapshots no longer change.
 
+Links to today use `?day=today` instead of a date, so a page left open moves on to the new day
+after midnight.
+
 The page only reads the database. It opens the file read-only.
 
 ## Requirements

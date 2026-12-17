@@ -21,7 +21,7 @@
             {% set period = is_day_view ? day : start ~ ' – ' ~ day %}
             <nav class="pager day-nav" aria-label="{{ t(TK.CHART_VIEW_LABEL) }}">
                 {% for v in views %}
-                    <a class="pager-link" href="{{ links.href(v.value, day, page) }}"{% if v.value == view %} aria-current="page"{% endif %}>{{ t(v.labelKey()) }}</a>
+                    <a class="pager-link" href="{{ links.href(v.value, link_day, page) }}"{% if v.value == view %} aria-current="page"{% endif %}>{{ t(v.labelKey()) }}</a>
                 {% endfor %}
             </nav>
             <nav class="pager day-nav" aria-label="{{ t(TK.CHART_NAV_LABEL) }}">
@@ -89,11 +89,11 @@
 
             <nav class="pager" aria-label="{{ t(TK.PAGER_LABEL) }}">
                 {% if page > 1 %}
-                    <a class="pager-link" href="{{ links.href(view, day, page - 1) }}">{{ t(TK.PAGER_PREVIOUS) }}</a>
+                    <a class="pager-link" href="{{ links.href(view, link_day, page - 1) }}">{{ t(TK.PAGER_PREVIOUS) }}</a>
                 {% endif %}
                 <span class="muted">{{ t(TK.PAGER_POSITION, {':page': page, ':total': page_count}) }}</span>
                 {% if page < page_count %}
-                    <a class="pager-link" href="{{ links.href(view, day, page + 1) }}">{{ t(TK.PAGER_NEXT) }}</a>
+                    <a class="pager-link" href="{{ links.href(view, link_day, page + 1) }}">{{ t(TK.PAGER_NEXT) }}</a>
                 {% endif %}
             </nav>
         </section>

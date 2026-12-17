@@ -45,6 +45,7 @@ final class StatisticsPageTest extends TestCase
         return [
             'missing' => [null],
             'text' => ['abc'],
+            'today link' => ['today'],
             'impossible date' => ['2026-02-30'],
             'trailing junk' => ['2026-11-01x'],
             'future' => ['2999-01-01'],

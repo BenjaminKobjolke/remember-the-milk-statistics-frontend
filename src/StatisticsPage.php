@@ -15,6 +15,8 @@ final class StatisticsPage
     public const TEMPLATE_INDEX = 'index.html.twig';
     public const TEMPLATE_ERROR = 'error.html.twig';
     private const DAY_FORMAT = 'Y-m-d';
+    /** ?day= value of links to today: a date would pin a page that stays open past midnight to the old day. */
+    private const DAY_TODAY = 'today';
     /** Reload delay when the snapshot times give no interval (fewer than two snapshots). */
     private const REFRESH_SECONDS = 300;
     /** Time the producer gets to write the next snapshot after it is due. */
@@ -37,7 +39,7 @@ final class StatisticsPage
         return $page === false ? 1 : $page;
     }
 
-    /** Validates the ?day= query value (Y-m-d); anything invalid or in the future means today. Local midnight. */
+    /** Validates the ?day= query value (Y-m-d); anything else (like DAY_TODAY) or a future day means today. Local midnight. */
     public static function dayFromQuery(mixed $raw, DateTimeZone $timezone): DateTimeImmutable
     {
         $today = new DateTimeImmutable('today', $timezone);
@@ -88,9 +90,10 @@ final class StatisticsPage
             'views' => ChartView::cases(),
             'chart_days' => $days,
             'day' => $day->format(self::DAY_FORMAT),
+            'link_day' => self::linkDay($day, $today),
             'start' => $start->format(self::DAY_FORMAT),
             'previous_day' => $day->modify("-{$days} days")->format(self::DAY_FORMAT),
-            'next_day' => $isToday ? null : min($day->modify("+{$days} days"), $today)->format(self::DAY_FORMAT),
+            'next_day' => $isToday ? null : self::linkDay($day->modify("+{$days} days"), $today),
             // only today gets new snapshots; past days stay static
             'refresh_seconds' => $isToday ? self::REFRESH_SECONDS : null,
             'chart_points' => '',
@@ -149,6 +152,12 @@ final class StatisticsPage
             'chart_levels' => OpenCountChart::levels($shown),
             'refresh_seconds' => $refresh,
         ];
+    }
+
+    /** The ?day= value for a link to $day; today or later becomes DAY_TODAY. */
+    private static function linkDay(DateTimeImmutable $day, DateTimeImmutable $today): string
+    {
+        return $day >= $today ? self::DAY_TODAY : $day->format(self::DAY_FORMAT);
     }
 
     /** @return array<int|string, float> */

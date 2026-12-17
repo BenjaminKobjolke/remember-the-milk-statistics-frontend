@@ -117,6 +117,24 @@ final class StatisticsPageRenderTest extends TestCase
         $this->assertStringContainsString('<meta http-equiv="refresh" content="300">', $html);
     }
 
+    public function testLinksToTodayDoNotPinTheDate(): void
+    {
+        $today = new DateTimeImmutable('today', new DateTimeZone(self::TIMEZONE));
+        $page = self::page($this->repositoryWithRows(3));
+
+        $html = $page->render(1, $today);
+
+        $this->assertStringContainsString('href="?view=day&amp;day=today&amp;page=1"', $html);
+        $this->assertStringContainsString('href="?view=week&amp;day=today&amp;page=1"', $html);
+        $this->assertStringContainsString('href="?view=day&amp;day=today&amp;page=2"', $html);
+        $this->assertStringNotContainsString('day=' . $today->format('Y-m-d'), $html);
+        // "Next" from yesterday leads to today, so it must not pin the date either
+        $this->assertStringContainsString(
+            'href="?view=day&amp;day=today&amp;page=1">Next',
+            $page->render(1, $today->modify('-1 day')),
+        );
+    }
+
     public function testWeekViewPlotsOnePointPerDayOverSevenDays(): void
     {
         $html = self::page($this->repositoryWithRows(3))->render(1, self::day('2026-11-20'), ChartView::Week);
