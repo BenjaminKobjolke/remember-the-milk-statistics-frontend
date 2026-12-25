@@ -593,7 +593,7 @@ the wrong side of **No God Classes**.
   fields.
 
 # Version
-5
+6
 
 Increase this version number whenever this rule file changes.
 
@@ -604,12 +604,14 @@ See `COMMON_RULES.md` for rules that apply to all languages.
 ## Optional rule files
 
 - `php/APP.md` — PHP web apps and APIs: `.htaccess`, Twig, localization, Cycle ORM, config files, DB-mirror test bats, middleware. Skip it for libraries.
-- `project_type/PHP_LIBRARY.md` — Composer packages with `"type": "library"`.
+- `project_type/PHP_LIBRARY.md` — framework-free Composer packages with `"type": "library"`, such as HTTP clients.
+- `project_type/PHP_WEB_FRAMEWORK.md` — Composer packages that ship a web framework (routes, templates, assets) to the projects that install them.
 - Run `/coding-rules:apply` to add them.
 
 ## PHP Version
 
-Use PHP 8.5 for all projects. Set the requirement in `composer.json`:
+Use PHP 8.5 unless the project already states another supported version. Set the requirement in
+`composer.json`:
 
 ```json
 {
@@ -618,6 +620,11 @@ Use PHP 8.5 for all projects. Set the requirement in `composer.json`:
     }
 }
 ```
+
+An explicit request (for example PHP 8.4) or an existing Composer constraint on a supported PHP
+version wins over this default. Applying or refreshing these rules never raises the minimum
+version. Write only syntax and functions that the lowest allowed version supports; raising it is
+its own approved change.
 
 ---
 
@@ -1615,7 +1622,7 @@ this rule says *what the validated result should be*: a typed object, not a sani
 ---
 
 # Version
-3
+4
 
 Increase this version number whenever this rule file changes.
 
@@ -1630,7 +1637,12 @@ and media assets, and deployment boundaries.
 
 Pair with `COMMON_RULES.md`, `PHP_RULES.md`, and `php/APP.md`. Add `DESIGN_RULES.md` for its user
 interface and add rules for asset languages or build tools the project actually uses, such as
-`SCSS_RULES.md` or `TYPESCRIPT_RULES.md`.
+`SCSS_RULES.md` or `TYPESCRIPT_RULES.md`. Use `scss/SCSSPHP.md` instead of `SCSS_RULES.md` when
+scssphp compiles the styles, and `javascript/BROWSER_SCRIPTS.md` for scripts loaded without a
+bundler. The build and generated-bundle rules below apply only when the project has a build step.
+
+This type is for the application that is deployed, including one built on a dashboard framework.
+The reusable Composer package itself uses `project_type/PHP_WEB_FRAMEWORK.md`.
 
 ---
 
